@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Story & Question Schema Generator</title>
+    <style>
+        :root {
+            --primary-color: #4f46e5;
+            --primary-hover: #4338ca;
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --text-color: #0f172a;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            background-color: var(--card-bg);
+            padding: 32px;
+            border-radius: 12px;
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -2px rgba(0,0,0,0.05);
+            width: 100%;
+            max-width: 650px;
+            border: 1px solid var(--border-color);
+        }
+
+        h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: var(--text-color);
+        }
+
+        p.subtitle {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-bottom: 24px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: var(--text-color);
+        }
+
+        textarea, input[type="number"] {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 0.95rem;
+            color: var(--text-color);
+            background-color: #fff;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 120px;
+        }
+
+        textarea:focus, input[type="number"]:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+        }
+
+        /* ── BUTTON ── */
+        button {
+            width: 100%;
+            background-color: var(--primary-color);
+            color: white;
+            padding: 12px;
+            border: none;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            position: relative;
+        }
+
+        button:hover:not(:disabled) {
+            background-color: var(--primary-hover);
+        }
+
+        button:disabled {
+            background-color: #a5b4fc;
+            cursor: not-allowed;
+        }
+
+        /* ── LOADING SPINNER inside button ── */
+        .spinner {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(255,255,255,0.4);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+            vertical-align: middle;
+            margin-right: 8px;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* ── ERROR BOX ── */
+        .error-box {
+            background: #fef2f2;
+            border: 1px solid #fca5a5;
+            border-radius: 6px;
+            padding: 10px 14px;
+            color: #dc2626;
+            font-size: 0.875rem;
+            margin-bottom: 14px;
+            display: none;
+        }
+
+        /* ── RESULT SECTION ── */
+        .result-container {
+            margin-top: 24px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border-color);
+            display: none;
+        }
+
+        .result-container p {
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+
+        /* ── DOWNLOAD BUTTON ── */
+        .download-link {
+            display: inline-block;
+            background-color: #10b981;
+            color: white;
+            text-decoration: none;
+            padding: 10px 18px;
+            border-radius: 6px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            transition: background-color 0.2s;
+            cursor: pointer;
+            border: none;
+        }
+
+        .download-link:hover {
+            background-color: #059669;
+        }
+
+        /* ── PREVIEW BOX ── */
+        pre {
+            background-color: #f1f5f9;
+            padding: 12px;
+            border-radius: 6px;
+            font-size: 0.82rem;
+            overflow-x: auto;
+            margin-top: 12px;
+            color: #334155;
+            max-height: 300px;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        .preview-label {
+            margin-top: 16px;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            font-weight: 400 !important;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Story & Question Generator</h1>
+    <p class="subtitle">Enter your story and the number of questions to generate your export file.</p>
+
+    <form id="jsonForm">
+        <div class="form-group">
+            <label for="story">Story</label>
+            <textarea id="story" placeholder="Write or paste your story here..." required></textarea>
+        </div>
+
+        <div class="form-group">
+            <label for="nquestions">Number of Questions</label>
+            <input type="number" id="nquestions" min="1" max="100" value="1"
+                   placeholder="e.g. 5" required>
+        </div>
+
+        <!-- Error message shown if something goes wrong -->
+        <div class="error-box" id="errorBox"></div>
+
+        <button type="submit" id="submitBtn">Generate File</button>
+    </form>
+
+    <!-- Shown after successful generation -->
+    <div id="result" class="result-container">
+        <p>Your file is ready:</p>
+
+        <!-- Download button — href is set dynamically by JavaScript -->
+        <a id="downloadBtn" class="download-link" download="story_data.js">
+            ⬇ Download story_data.js
+        </a>
+
+        <p class="preview-label">Preview:</p>
+        <pre id="jsonPreview"></pre>
+    </div>
+</div>
+
+<script>
+    document.getElementById("jsonForm").addEventListener("submit", async function (event) {
+        event.preventDefault();
+
+        const story      = document.getElementById("story").value.trim();
+        const nquestions = parseInt(document.getElementById("nquestions").value, 10);
+        const submitBtn  = document.getElementById("submitBtn");
+        const errorBox   = document.getElementById("errorBox");
+        const result     = document.getElementById("result");
+
+        // Hide previous results and errors
+        errorBox.style.display = "none";
+        result.style.display   = "none";
+
+        // Basic client-side checks
+        if (!story) {
+            showError("Please enter a story before generating.");
+            return;
+        }
+        if (!nquestions || nquestions < 1) {
+            showError("Please enter a valid number of questions.");
+            return;
+        }
+
+        // Show loading state on the button
+        submitBtn.disabled   = true;
+        submitBtn.innerHTML  = '<span class="spinner"></span> Generating with AI...';
+
+        try {
+            // ── SEND REQUEST TO BACKEND ────────────────────────────────────
+            // The backend calls Groq AI and returns the quiz JSON
+            const response = await fetch("/api/generate", {
+                method:  "POST",
+                headers: { "Content-Type": "application/json" },
+                body:    JSON.stringify({ story, nquestions }),
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                showError(data.error || "Something went wrong. Please try again.");
+                return;
+            }
+
+            // ── BUILD DOWNLOADABLE FILE ────────────────────────────────────
+            // Format the JSON as a JS export so it works with Yad's quiz app
+            const fileContent = `export default ${JSON.stringify(data, null, 2)};`;
+
+            // Create a blob (in-memory file) and make a download link from it
+            const blob = new Blob([fileContent], { type: "text/javascript" });
+            const url  = URL.createObjectURL(blob);
+
+            // Set the download link href to the blob URL
+            const downloadBtn = document.getElementById("downloadBtn");
+            downloadBtn.href = url;
+
+            // Show the JSON preview
+            document.getElementById("jsonPreview").textContent = fileContent;
+
+            // Show the result section
+            result.style.display = "block";
+
+        } catch (err) {
+            showError("Could not reach the server. Make sure it is running!");
+        } finally {
+            // Always restore the button
+            submitBtn.disabled  = false;
+            submitBtn.innerHTML = "Generate File";
+        }
+    });
+
+    // Helper: shows an error message below the form
+    function showError(msg) {
+        const box = document.getElementById("errorBox");
+        box.textContent   = msg;
+        box.style.display = "block";
+    }
+</script>
+
+</body>
+</html>
