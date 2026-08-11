@@ -107,7 +107,7 @@ For each question you must:
 6. Provide the same 5 options translated to Kurdish (Sorani).
 7. Provide the same 5 options translated to Arabic.
 
-Return ONLY a valid JSON object in this EXACT format — no extra text, no markdown:
+Return ONLY a valid JSON object in this EXACT format. Respond with JSON only and do not include any surrounding text.
 
 {
   "title": "${firstLine}",
